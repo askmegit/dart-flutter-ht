@@ -1,6 +1,6 @@
 {
   "name": "dart-flutter-ht",
-  "version": "1.0.7-ht.1",
+  "version": "1.0.7-ht.2",
   "description": "Fork of the official Dart and Flutter plugin with pinned Dart MCP 1.2.2; Claude uses native Dart LSP with MCP analysis disabled, Codex retains MCP analysis.",
   "author": {
     "name": "Dart and Flutter",

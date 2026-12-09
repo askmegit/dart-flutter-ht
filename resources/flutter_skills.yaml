@@ -17,13 +17,13 @@
         * Ensure the `flutter_test` package is also included as a `dev_dependency`.
         * Ensure `flutter_driver` is configured by importing `package:flutter_driver/driver_extension.dart' and calling `enableFlutterDriverExtension()`
 
-    2. **Interactive Exploration (Flutter Driver MCP)**
-        * Once configured, use the `flutter-driver` MCP tools to explore the app:
-            1.  **Launch**: Use `launch_app` with `target: "lib/main_test.dart"`.
-            2.  **Inspect**: Use `get_widget_tree` to find `Key`s, `Text`, or `Type`s.
-            3.  **Interact**: Use `tap`, `enter_text`, and `scroll` to execute your flow.
-            4.  **Wait**: Always call `waitFor` or check `get_health` if transitions are slow.
-        * If a widget isn't found, it might be unmounted in a `SliverList` or `ListView`. Use `scroll` or `scrollIntoView` first.
+    2. **Interactive Exploration (Dart/Flutter MCP)**
+        * Start the app with the project's established Flutter/FVM command and verified entrypoint; MCP does not launch apps.
+        * Connect to the running app using `dtd` (`listDtdUris`, then `connect` with `uri`; optionally `listConnectedApps`). Use `vm_service` with `connect` and `appUri` when the app is available only through its VM service URI.
+        * Inspect a reduced tree with `widget_inspector` (`get_widget_tree`, `summaryOnly: true`); the inspector has no depth/target filter, so avoid dumping the full tree unless needed. For interactions, use `flutter_driver_command` only when the running app has a healthy Flutter Driver extension and DTD connection. Provide `finderType` and the relevant finder value, and set a bounded `timeout`.
+        * After Dart changes, use `hot_reload` or `hot_restart` on the bound app as needed. After an interaction, assert the expected text/state and inspect the current screenshot for visual results. For lazily built list children, scroll with a specific finder and check again.
+        * The server has no top-level `launch_app`, `tap`, `enter_text`, `scroll`, `waitFor`, or `get_health` tool. Interaction operations are commands of `flutter_driver_command`.
+        * Keep exploration short; add permanent test setup and dependencies only when requested.
     3. **Integration Test File Creation:**
         * Create a new directory named `integration_test/` within your project.
         * Inside this directory, create your test files with the format `<name>_test.dart`.

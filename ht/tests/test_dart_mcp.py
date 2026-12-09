@@ -98,8 +98,8 @@ elif args[:3] == ['pub', 'global', 'run']:
         marketplace = json.loads((root / '.agents/plugins/marketplace.json').read_text())
         self.assertEqual(marketplace['name'], codex['name'])
         self.assertEqual([plugin['name'] for plugin in marketplace['plugins']], [codex['name']])
-        self.assertEqual((claude['name'], claude['version']), ('dart-flutter-ht', '1.0.7-ht.1'))
-        self.assertEqual((codex['name'], codex['version']), ('dart-flutter-ht', '1.0.7-ht.1'))
+        self.assertEqual((claude['name'], claude['version']), ('dart-flutter-ht', '1.0.7-ht.2'))
+        self.assertEqual((codex['name'], codex['version']), ('dart-flutter-ht', '1.0.7-ht.2'))
         claude_server = claude['mcpServers']['dart-mcp-server']
         codex_server = codex['mcpServers']['dart-mcp-server']
         self.assertEqual(claude_server['command'], '${CLAUDE_PLUGIN_ROOT}/bin/dart-mcp')

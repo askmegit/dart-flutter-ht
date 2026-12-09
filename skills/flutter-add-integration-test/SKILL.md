@@ -31,13 +31,15 @@ Configure the project to support integration testing and Flutter Driver extensio
 
 ## Interactive Exploration via MCP
 
-Use the Dart/Flutter MCP server tools to interactively explore and manipulate the application state before writing static tests.
+Use MCP for bounded exploration of a running app before deciding whether a permanent test is needed. MCP operations do not launch the app. Start it with the project's established Flutter workflow (for example, `fvm flutter run` or `flutter run`) and its verified entrypoint/device, preserving project-specific launch arguments.
 
-- **Launch**: Execute `launch_app` with `target: "lib/main_test.dart"` to start the application and acquire the DTD URI.
-- **Inspect**: Execute `get_widget_tree` to discover available `Key`s, `Text` nodes, and widget `Type`s.
-- **Interact**: Execute `tap`, `enter_text`, and `scroll` to simulate user flows.
-- **Wait**: Always execute `waitFor` or verify state with `get_health` when navigating or triggering animations.
-- **Troubleshoot Unmounted Widgets**: If a widget is not found in the tree, it may be lazily loaded in a `SliverList` or `ListView`. Execute `scroll` or `scrollIntoView` to force the widget to mount before interacting with it.
+1. **Bind to the running app.** Use `dtd` with `command: "listDtdUris"`, then `command: "connect"` and the selected `uri`. Use `command: "listConnectedApps"` to identify the app. If no DTD is available but the app exposes a VM service URI, connect with `vm_service` using `command: "connect"` and `appUri`.
+2. **Inspect only what answers the question.** Use `widget_inspector` with `command: "get_widget_tree", summaryOnly: true` for a reduced tree, or the `flutter_driver_command` diagnostics/screenshot commands when a Driver-enabled app is already available. The inspector has no depth/target filter, so avoid dumping the full tree unless needed.
+3. **Interact only through a healthy Driver connection.** `flutter_driver_command` provides commands such as `tap`, `enter_text`, `scroll`, `waitFor`, and `screenshot`; it requires a running app instrumented for Flutter Driver and a DTD connection. Supply the required finder fields (`finderType` and its matching key/text/type/label field), and use a bounded `timeout`.
+4. **Check a real postcondition.** After a Dart change, use `hot_reload` or `hot_restart` on the bound app as needed. After an action, assert the expected text or state and inspect the current screenshot when the result is visual.
+5. **Handle lazy lists deliberately.** If the target is not mounted in a `SliverList` or `ListView`, use a Driver scroll with a specific finder and bounded duration, then query the target again. Do not infer success from the scroll command alone.
+
+Use one Driver command per targeted check. Continue into permanent integration-test authoring when the task calls for a reusable test.
 
 ## Test Authoring Guidelines
 
@@ -77,9 +79,9 @@ Copy and follow this checklist to implement and verify integration tests.
   - [ ] Inject `enableFlutterDriverExtension()` into the app entry point.
   - [ ] Assign `ValueKey`s to target widgets.
 - [ ] **Task Progress: Exploration**
-  - [ ] Run `launch_app` via MCP.
-  - [ ] Map the widget tree using `get_widget_tree`.
-  - [ ] Validate interaction paths using MCP tools (`tap`, `enter_text`).
+  - [ ] Launch the verified project entrypoint with its existing Flutter/FVM workflow.
+  - [ ] Connect to the running app through DTD (or VM service when needed), then inspect a reduced tree with `widget_inspector` and `summaryOnly: true`.
+  - [ ] Validate the interaction with a healthy Driver tool when available and check the expected postcondition or screenshot.
 - [ ] **Task Progress: Authoring**
   - [ ] Create `integration_test/app_test.dart`.
   - [ ] Write test cases using `WidgetTester` APIs.

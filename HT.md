@@ -1,6 +1,6 @@
 # dart-flutter-ht
 
-这是官方 `flutter/agent-plugins` 的 `dart-flutter` 1.0.7 fork（`1.0.7-ht.1`），增加原生 Dart LSP，固定官方 `dart_mcp_server` 1.2.2；Claude 的 MCP 以 `--disable analysis` 运行。除下列文件外，其余上游内容保持不动：
+这是官方 `flutter/agent-plugins` 的 `dart-flutter` 1.0.7 fork（`1.0.7-ht.2`），增加原生 Dart LSP，固定官方 `dart_mcp_server` 1.2.2；Claude 的 MCP 以 `--disable analysis` 运行。除下列文件外，其余上游内容保持不动：
 
 - `.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json`、`.codex-plugin/plugin.json`：fork 标识和固定 MCP 启动入口；Claude 禁用 MCP 分析，Codex 保留分析。
 - `bin/dart-mcp`、`ht/tests/test_dart_mcp.py`：固定包版本、隔离缓存和启动回归。
@@ -13,6 +13,7 @@
 - `ht/tests/test_lsp_nudge.py`：验证引导 hook 的检测逻辑。
 - `ht/tests/test_stop_analyze.py`：验证收尾分析闸门的检测逻辑。
 - `HT.md`：本说明。
+- `skills/flutter-add-integration-test/SKILL.md`、`resources/flutter_skills.yaml`：将短时运行态探索改为使用实际存在的 Dart MCP 操作，不假定 MCP 能启动应用；生成器源与技能保持同步。
 
 ## 为什么拆分分析
 
